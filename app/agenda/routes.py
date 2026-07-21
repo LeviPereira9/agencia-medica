@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, render_template, session, redirect, url_for
 from dataclasses import asdict
 from .services import fetch_appointments
 
@@ -19,4 +19,15 @@ def api_appointments():
         response["aviso"] = error
 
     return jsonify(response), 200
+
+@agenda_bp.route("/agenda")
+def html_appointment():
+
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return redirect(url_for("auth.login"))
+
+
+    return render_template("agenda.html")
     
