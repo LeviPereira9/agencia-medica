@@ -6,7 +6,7 @@ class ErrorMessages(Enum):
     URL_ERROR = "Um erro inesperado ocorreu, tente novamente mais tarde."
     CONNECTION_ERROR = "Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente novamente."
     TIMEOUT_ERROR = "O servidor não respondeu dentro do tempo esperado. O serviço pode estar sobrecarregado. Tente novamente mais tarde."
-    JSON_DECODE_ERROR = "A API retornou um formato de dados inválido."
+    JSON_DECODE_ERROR = "O servidor retornou um formato de dados inválido."
     HTTP_404 = "Recurso não encontrado. Confira se o endereço que está buscando existe."
     HTTP_500 = "O Servidor está com problemas internos. Tente novamente mais tarde."
 
@@ -17,7 +17,7 @@ class ErrorMessages(Enum):
 
 
 class AppointmentMessages(Enum):
-    NOT_LIST = "A API retornou um formato inesperado. Esperava-se uma lista de agendamentos."
+    NOT_LIST = "O servidor retornou um formato inesperado. Esperava-se uma lista de agendamentos."
 
     @staticmethod
     def ALL_INVALIDS(count: int):
