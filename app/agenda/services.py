@@ -2,6 +2,7 @@ import requests
 from requests.exceptions import ConnectionError, Timeout, JSONDecodeError
 import os
 import logging
+from messages import ErrorMessages, AppointmentMessages
 
 from models import Appointment;
 
@@ -12,9 +13,9 @@ def fetch(url:str):
 
     # Config correta 
     if not url:
-        msg = "URL da api não configurada. Verifique a variável de ambiente API_URL."
-        logger.error(msg)
-        return None, msg
+        
+        logger.error("URL da api não configurada. Verifique a variável de ambiente API_URL.")
+        return None, ErrorMessages.URL_ERROR.value
 
     limit = 5
 
@@ -23,41 +24,37 @@ def fetch(url:str):
 
     except ConnectionError: #Erro de conexão
 
-        msg = "Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente novamente."
-
         logger.error(f"Erro de conexão ao acessar {url}")
-        return None, msg
+        return None, ErrorMessages.CONNECTION_ERROR.value
     
     except Timeout: #Erro tempo de req
 
-        msg = "O servidor não respondeu dentro do tempo esperado. O serviço pode estar sobrecarregado. Tente novamente mais tarde."
-
         logger.error(f"Timeout ao acessar {url} (limite: {limit}s)")
-        return None, msg
+        return None, ErrorMessages.TIMEOUT_ERROR.value
     
     try: #Parsear
         data = response.json()
    
     except JSONDecodeError as e: #N recebemos json
-        msg = "A API retornou um formato de dados inválido."
+
         logger.error(f"Erro ao decodificar JSON de {url}: {e}")
             
-        return None, msg
+        return None, ErrorMessages.JSON_DECODE_ERROR.value
     
     if response.status_code == 404: #Endpoint não encontrado
-        msg = "Recurso não encontrado."
+     
         logger.warning(f"GET {url} -> 404 Not Found")
-        return None, msg
+        return None, ErrorMessages.HTTP_404.value
     
     if response.status_code == 500:#Erro no serv
-        msg = "O Servidor está com problemas internos. Tente novamente mais tarde."
+
         logger.error(f"GET {url} -> 500 Internal Server Error")
-        return None, msg
+        return None, ErrorMessages.HTTP_500.value
     
     if response.status_code != 200: # Generics
-        msg = f"O servidor retornou um erro inesperado: Código {response.status_code}. Tente novamente mais tarde."
+        
         logger.error(f"GET {url} -> {response.status_code}")
-        return None, msg
+        return None, ErrorMessages.HTTP_GENERIC(response.status_code)
     
     return data, None
 
@@ -70,9 +67,9 @@ def fetch_appointments():
         return None, error
     
     if not isinstance(data, list): # Agendamentos só retorna list
-        msg = "A API retornou um formato inesperado. Esperava-se uma lista de agendamentos."
         logger.error(f"Resposta inesperada: esperado list, recebido {type(data).__name__}")
-        return None, msg
+        
+        return None, AppointmentMessages.NOT_LIST.value
     
     appointments = []
     invalid_count = 0
@@ -93,12 +90,10 @@ def fetch_appointments():
         logger.warning(f"{invalid_count} de {total} agendamentos foram ignorados")
 
         if not appointments: #Todos inválidos
-            msg = f"Não foi possível processar nenhum agendamento. {invalid_count} registro(s) com formato inválido."
             
-            return None, msg
+            return None, AppointmentMessages.ALL_INVALIDS(invalid_count)
         else: #Existem válidos
-            msg = f"{len(appointments)} agendamento(s) carregados. {invalid_count} registros ignorados por formato inválido."
-            return appointments, 
+            return appointments, AppointmentMessages.SOME_VALIDS(len(appointments), invalid_count)
 
     # Tudo certo
     return appointments, None   
