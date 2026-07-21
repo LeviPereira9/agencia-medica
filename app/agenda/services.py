@@ -2,9 +2,9 @@ import requests
 from requests.exceptions import ConnectionError, Timeout, JSONDecodeError
 import os
 import logging
-from messages import ErrorMessages, AppointmentMessages
+from .messages import ErrorMessages, AppointmentMessages
 
-from models import Appointment;
+from app.models import Appointment;
 
 logger = logging.getLogger(__name__)
 
