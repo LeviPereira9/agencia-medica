@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime, date, time
 from typing import Any
+import sqlite3
 
 @dataclass
 class User:
@@ -10,12 +11,12 @@ class User:
     createdAt: datetime
 
     @classmethod
-    def from_api(cls, data: dict[str, Any]):
+    def from_row(cls, row: sqlite3.Row):
         return cls(
-            id=data["ID_Usuario"],
-            name=data["Nm_Usuario"],
-            email=data["Ds_Email"],
-            createdAt=data["Dt_CriadoEm"]
+            id=row["ID_Usuario"],
+            name=row["Nm_Usuario"],
+            email=row["Ds_Email"],
+            createdAt=row["Dt_CriadoEm"]
         )
 
 
@@ -25,8 +26,8 @@ class Appointment:
     patient_name: str
     medic_name: str
     medic_specialty: str
-    date: date
-    hours: time
+    date: str
+    hours: str
     insurance: str
     status: str
 
@@ -37,8 +38,8 @@ class Appointment:
                 patient_name = data["paciente"],
                 medic_name = data["medico"],
                 medic_specialty = data["especialidade"],
-                date = datetime.strptime(data["data"], "%Y-%m-%d").date,
-                hours = datetime.strftime(data["horario"], "%H:%M").time,
+                date = data["data"],
+                hours = data["horario"],
                 insurance = data["convenio"],
                 status = data["status"]
           )
