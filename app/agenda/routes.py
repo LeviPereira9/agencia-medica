@@ -21,7 +21,7 @@ def api_appointments():
     return jsonify(response), 200
 
 @agenda_bp.route("/agenda")
-def html_appointment():
+def appointment_page():
 
     user_id = session.get("user_id")
 
