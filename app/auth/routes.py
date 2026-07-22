@@ -19,4 +19,4 @@ def login():
         
         session["user_id"] = user.id
 
-        return redirect(url_for("agenda.pagina_agenda"))
+        return redirect(url_for("agenda.appointment_page"))
