@@ -1,29 +1,26 @@
 from flask import Flask, jsonify, request
+from apidata import APPOINTMENTS, INVALIDS
 
 app = Flask(__name__)
 
-APPOINTMENTS = [
-    {
-        "paciente": "Mariana Silva",
-        "cpf": "123.456.789-00",
-        "medico": "Dr. João Souza",
-        "especialidade": "Cardiologia",
-        "data": "2026-07-25",
-        "horario": "14:30",
-        "convenio": "Unimed",
-        "status": "confirmado"
-    },
-    {
-        "paciente": "Carlos Pereira",
-        "cpf": "987.654.321-00",
-        "medico": "Dra. Ana Cordeiro",
-        "especialidade": "Dermatologia",
-        "data": "2026-07-26",
-        "horario": "09:00",
-        "convenio": "Bradesco Saúde",
-        "status": "pendente"
-    }
-]
+# Imprime os dados ANTES de iniciar o servidor
+print("=" * 50)
+print("DADOS CARREGADOS")
+print("=" * 50)
+
+print(f"\nTotal de agendamentos válidos: {len(APPOINTMENTS)}")
+print("\nAgendamentos válidos:")
+for i, a in enumerate(APPOINTMENTS, 1):
+    print(f"  {i}. {a['paciente']} - {a['data']} {a['horario']} - {a['especialidade']}")
+
+print(f"\nTotal de agendamentos inválidos: {len(INVALIDS)}")
+print("\nAgendamentos inválidos:")
+for i, inv in enumerate(INVALIDS, 1):
+    print(f"  {i}. {inv}")
+
+print("\n" + "=" * 50)
+print("Iniciando servidor Flask...")
+print("=" * 50 + "\n")
 
 @app.route("/agendamentos")
 def get_appointments():
@@ -37,6 +34,9 @@ def get_appointments():
 
     if scenario == "invalido":
         return "JSON inválido", 200
+    
+    if scenario == "metade":
+        return jsonify(APPOINTMENTS + INVALIDS)
 
     return jsonify(APPOINTMENTS)
 
