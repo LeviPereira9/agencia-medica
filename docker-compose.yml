@@ -1,0 +1,17 @@
+services:
+  api:
+    build:
+      context: ./api
+    ports:
+      - "5001:5001"
+
+  app:
+    build:
+      context: .
+    ports:
+      - "5000:5000"
+    environment:
+      - API_URL=http://api:5001/agendamentos
+      - SECRET_KEY=${SECRET_KEY}
+    depends_on:
+      - api
